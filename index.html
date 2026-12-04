@@ -2,7 +2,7 @@
 <!--
   天球互動模型（學生版）
   作者：臺北市立中山女子高級中學 張淵淑教師
-  更新日期：2026/12/04
+  更新日期：2026/12/05
   著作權所有 © 2026 張淵淑。本作品供教學使用；未經作者書面同意，不得重製、改作、散布或作商業利用。
   第三方元件授權聲明見本檔案末尾。
 -->
@@ -863,6 +863,8 @@ body.stu-nodate #stuDate{display:none!important}
 body.stu-noclock .stu-clock{visibility:hidden}
 /* 2-1 緯度大字 */
 #stuBig .bd.bl{font-size:30px;letter-spacing:.5px;color:#ffe08a}
+/* 2-2 ③：緯度大字放左上角（右上角是小天球） */
+body.stu-bigleft #stuBig{left:12px;right:auto;text-align:left;top:66px}
 
 </style>
 </head>
@@ -5890,7 +5892,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   UNITS[1].tasks[1].steps = [
     { group: '① 看移動', tip: '① 面向東，按「播放」，看星星怎麼移動', on: U2n, mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 18 * 60, inset: 'look', noFrame: true, ctl: [{ k: 'time1806', play: true }] },
     { group: '② 拍星軌', tip: '② 照片模式：拉緯度、換方位，每個組合都看一次星軌', on: on(U2n, ['trails', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, ctl: [{ k: 'lat', set: LAT_A }, { k: 'az' }] },
-    { group: '③ 星軌與地面夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, ctl: [{ k: 'az' }] }
+    { group: '③ 星軌與地面夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, big: true, bigLat: true, bigLeft: true, ctl: [{ k: 'lat', set: LAT_A }, { k: 'az' }] }
   ];
 
   /* ---------- 介面骨架 ---------- */
@@ -5958,7 +5960,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   var homeEl = el('div'); homeEl.id = 'stuHomePage';
   homeEl.innerHTML = '<div class="hp-in"><div class="hp-k">必修地球科學</div><h1>天球互動模型</h1>' +
     '<div class="hp-load">載入中…</div><div id="hpList"></div>' +
-    '<div class="hp-cr">臺北市立中山女子高級中學　張淵淑教師製作<br>更新日期 2026/12/04</div></div>';
+    '<div class="hp-cr">臺北市立中山女子高級中學　張淵淑教師製作<br>更新日期 2026/12/05</div></div>';
   document.body.appendChild(homeEl);
   var hpList = homeEl.querySelector('#hpList');
   UNITS.forEach(function (u, i) {
@@ -6043,7 +6045,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     S.stuEarthH = !!s.earthH;   /* 地平模式也顯示中間的小地球（引擎小修改，見 mkstudent.py） */
     if (s.az != null) { C.OBS.az = s.az; C.OBS.anim = null; }
     setView(s, s.lat);
-    if (s.photo && !S.photo) setTimeout(function () { if (!S.photo) C.togglePhoto(); openTeacherInset(); }, 60);
+    if (s.photo && !S.photo) setTimeout(function () {
+      if (!S.photo) C.togglePhoto();
+      /* 進照片模式時引擎會重設部分開關（例如星軌夾角），還是本題就把本題要開的再開一次 */
+      if (cur && cur.s === s) { s.on.forEach(function (key) { T[key] = true; }); C.updateUI(); }
+      openTeacherInset();
+    }, 60);
     else if (s.photo) openTeacherInset();
     if (s.pre) prerun(s.pre);
     track = null; sphReset();
@@ -6058,7 +6065,8 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     var obs = s.mode === 'observer';
     document.body.classList.toggle('stu-sphere', !obs);
     document.body.classList.toggle('stu-obs', obs);
-    document.body.classList.toggle('stu-bigon', !!s.big && !obs);
+    document.body.classList.toggle('stu-bigon', !!s.big && (!obs || !!s.bigLat));   /* 緯度大字在地面視角也顯示 */
+    document.body.classList.toggle('stu-bigleft', !!s.bigLeft);
     document.body.classList.toggle('stu-inon', !!s.inset);
     document.body.classList.toggle('stu-dayon', !!s.daylen);
     document.body.classList.toggle('stu-split', !!s.split);
