@@ -5666,7 +5666,7 @@ function X_inInit(){if(X_IN.ok!==null)return X_IN.ok;X_IN.ok=!1;
  let cv=d.querySelector("canvas"),IR;
  try{IR=new ko({canvas:cv,antialias:!0,powerPreference:"low-power"}),IR.outputColorSpace=Dn,IR.setPixelRatio(Math.min(window.devicePixelRatio||1,2))}catch(e){d.remove();return!1}
  let S=new Of.constructor,R=new Ce;S.add(R);
- let sm=Y.shell.material,shell=new te(new xn(1,96,48),new Fe({uniforms:{uColor:{value:new At(hn.dark.shell)},uBase:{value:.05},uRim:{value:.75},uOpacity:{value:1},uLower:{value:0},uHorizonN:{value:new x(0,1,0)}},vertexShader:sm.vertexShader,fragmentShader:sm.fragmentShader,transparent:!0,depthWrite:!1,side:sm.side}));shell.renderOrder=3;
+ let sm=Y.shell.material,shell=new te(new xn(1,96,48),new Fe({uniforms:{uColor:{value:new At(hn.dark.shell)},uBase:{value:.05},uRim:{value:.75},uOpacity:{value:1},uLower:{value:.7},uHorizonN:{value:new x(0,1,0)}},vertexShader:sm.vertexShader,fragmentShader:sm.fragmentShader,transparent:!0,depthWrite:!1,side:sm.side}));shell.renderOrder=3;
  let plane=new te(Y.horizonPlane.geometry,new Ze({color:hn.dark.horizon,transparent:!0,opacity:.22,side:ke,depthWrite:!1}));plane.renderOrder=4;
  let pl=new te(Y.platform.geometry,Y.platform.material.clone());pl.position.copy(Y.platform.position),pl.rotation.copy(Y.platform.rotation),pl.scale.copy(Y.platform.scale),pl.material.opacity=1,pl.renderOrder=4;
  let fc=Y.figure.userData.card,fg=new Ce,fm=new te(fc.geometry,fc.material.clone());fm.material.opacity=1,fm.scale.copy(fc.scale),fm.scale.x*=2,fm.scale.y*=2,fm.renderOrder=7,fg.add(fm);
@@ -5870,7 +5870,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     ] },
     { n: 2, name: '周日運動', tasks: [
       /* 2-1：只留畫星軌的亮星（不開背景星空）、星軌畫滿 24 小時 */
-      { no: '2-1', name: '從天球看地平面與星軌', steps: [{ tip: '地平模式，拉動緯度滑桿，觀察地軸的仰角變化與星星軌跡之間的關係。', on: on(U2.filter(function (k) { return k !== 'bgstars'; }), ['trails', 'shell']), mode: 'horizon', lat: 25, doy: D1116, minutes: 20 * 60, pre: 24, trailH: 24, eqOut: true, big: true, bigLat: true, ctl: [{ k: 'lat', set: LAT_C }] }] },
+      { no: '2-1', name: '從天球看地平面與星軌', steps: [{ tip: '地平模式，拉動緯度滑桿，觀察地軸的仰角變化與星星軌跡之間的關係。', on: on(U2.filter(function (k) { return k !== 'bgstars'; }), ['trails', 'shell', 'axisAlt']), mode: 'horizon', lat: 25, doy: D1116, minutes: 20 * 60, pre: 24, trailH: 24, eqOut: true, big: true, bigLat: true, ctl: [{ k: 'lat', set: LAT_C }] }] },
       { no: '2-2', name: '在地面看星星怎麼動', steps: null }
     ] },
     { n: 3, name: '星空的周年運動', tasks: [
@@ -5888,9 +5888,9 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   ];
   var U2n = U2.filter(function (k) { return k !== 'equator'; });   /* 2-2 不畫天球赤道 */
   UNITS[1].tasks[1].steps = [
-    { group: '① 看移動', tip: '① 面向東，按「播放」，看星星怎麼移動', on: U2n, mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 18 * 60, ctl: [{ k: 'time1806', play: true }] },
+    { group: '① 看移動', tip: '① 面向東，按「播放」，看星星怎麼移動', on: U2n, mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 18 * 60, inset: 'look', noFrame: true, ctl: [{ k: 'time1806', play: true }] },
     { group: '② 拍星軌', tip: '② 照片模式：拉緯度、換方位，每個組合都看一次星軌', on: on(U2n, ['trails', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, ctl: [{ k: 'lat', set: LAT_A }, { k: 'az' }] },
-    { group: '③ 量夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, ctl: [{ k: 'az' }] }
+    { group: '③ 星軌與地面夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, ctl: [{ k: 'az' }] }
   ];
 
   /* ---------- 介面骨架 ---------- */
