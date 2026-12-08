@@ -2,7 +2,7 @@
 <!--
   天球互動模型（學生版）
   作者：臺北市立中山女子高級中學 張淵淑教師
-  更新日期：2026/12/05
+  更新日期：2026/12/08
   著作權所有 © 2026 張淵淑。本作品供教學使用；未經作者書面同意，不得重製、改作、散布或作商業利用。
   第三方元件授權聲明見本檔案末尾。
 -->
@@ -865,6 +865,10 @@ body.stu-noclock .stu-clock{visibility:hidden}
 #stuBig .bd.bl{font-size:30px;letter-spacing:.5px;color:#ffe08a}
 /* 2-2 ③：緯度大字放左上角（右上角是小天球） */
 body.stu-bigleft #stuBig{left:12px;right:auto;text-align:left;top:66px}
+/* 2-2 ②：播放周日運動星軌 */
+.stu-demo{align-items:center;gap:10px}
+.stu-demo .stu-play{flex:0 0 auto;min-width:132px}
+.stu-demo .stu-demo-t{flex:1 1 auto;font-size:13px;color:#cfdcf0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 </style>
 </head>
@@ -5872,7 +5876,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     ] },
     { n: 2, name: '周日運動', tasks: [
       /* 2-1：只留畫星軌的亮星（不開背景星空）、星軌畫滿 24 小時 */
-      { no: '2-1', name: '從天球看地平面與星軌', steps: [{ tip: '地平模式，拉動緯度滑桿，觀察地軸的仰角變化與星星軌跡之間的關係。', on: on(U2.filter(function (k) { return k !== 'bgstars'; }), ['trails', 'shell', 'axisAlt']), mode: 'horizon', lat: 25, doy: D1116, minutes: 20 * 60, pre: 24, trailH: 24, eqOut: true, big: true, bigLat: true, ctl: [{ k: 'lat', set: LAT_C }] }] },
+      { no: '2-1', name: '從天球看地平面與星軌', steps: [{ tip: '地平模式，拉動緯度滑桿，觀察地軸的仰角變化與星星軌跡之間的關係。', on: on(U2.filter(function (k) { return k !== 'bgstars'; }), ['trails', 'shell', 'axisAlt']), shellK: 3, mode: 'horizon', lat: 25, doy: D1116, minutes: 20 * 60, pre: 24, trailH: 24, eqOut: true, big: true, bigLat: true, ctl: [{ k: 'lat', set: LAT_C }] }] },
       { no: '2-2', name: '在地面看星星怎麼動', steps: null }
     ] },
     { n: 3, name: '星空的周年運動', tasks: [
@@ -5891,8 +5895,8 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   var U2n = U2.filter(function (k) { return k !== 'equator'; });   /* 2-2 不畫天球赤道 */
   UNITS[1].tasks[1].steps = [
     { group: '① 看移動', tip: '① 面向東，按「播放」，看星星怎麼移動', on: U2n, mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 18 * 60, inset: 'look', noFrame: true, ctl: [{ k: 'time1806', play: true }] },
-    { group: '② 拍星軌', tip: '② 照片模式：拉緯度、換方位，每個組合都看一次星軌', on: on(U2n, ['trails', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, ctl: [{ k: 'lat', set: LAT_A }, { k: 'az' }] },
-    { group: '③ 星軌與地面夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, big: true, bigLat: true, bigLeft: true, ctl: [{ k: 'lat', set: LAT_A }, { k: 'az' }] }
+    { group: '② 拍星軌', tip: '② 照片模式：拉緯度、換方位，每個組合都看一次星軌', on: on(U2n, ['trails', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, ctl: [{ k: 'trailDemo' }, { k: 'lat', set: LAT_A }, { k: 'az' }] },
+    { group: '③ 星軌與地面夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'axisAlt', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, poleName: true, big: true, bigLat: true, bigLeft: true, ctl: [{ k: 'lat', set: LAT_A }, { k: 'az' }] }
   ];
 
   /* ---------- 介面骨架 ---------- */
@@ -5960,7 +5964,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   var homeEl = el('div'); homeEl.id = 'stuHomePage';
   homeEl.innerHTML = '<div class="hp-in"><div class="hp-k">必修地球科學</div><h1>天球互動模型</h1>' +
     '<div class="hp-load">載入中…</div><div id="hpList"></div>' +
-    '<div class="hp-cr">臺北市立中山女子高級中學　張淵淑教師製作<br>更新日期 2026/12/05</div></div>';
+    '<div class="hp-cr">臺北市立中山女子高級中學　張淵淑教師製作<br>更新日期 2026/12/08</div></div>';
   document.body.appendChild(homeEl);
   var hpList = homeEl.querySelector('#hpList');
   UNITS.forEach(function (u, i) {
@@ -6025,6 +6029,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
   function go(u, n, k) {
     var same = lastTask === u + ':' + n; lastTask = u + ':' + n;
+    DEMO.on = false; DEMO.h = null;
     ui = u; ti = n; si = k; preId++;
     var t = tasks()[ti], s = t.steps[si];
     var wantTopic = s.sun ? 'sun' : 'star';
@@ -6042,6 +6047,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     C.setLat(s.lat);
     S.doy = s.doy; if (!(same && s.keepTime)) S.minutes = s.minutes;
     S.trailH = s.trailH || TRAILH0;
+    S.shellOpacity = s.shellK || SHELL0;   /* 2-1：球殼加亮成 3 倍，比較明顯 */
     S.stuEarthH = !!s.earthH;   /* 地平模式也顯示中間的小地球（引擎小修改，見 mkstudent.py） */
     if (s.az != null) { C.OBS.az = s.az; C.OBS.anim = null; }
     setView(s, s.lat);
@@ -6129,7 +6135,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
       }
     }, 400);
   }
-  var faceDirty = false, lastTask = '', TRAILH0 = S.trailH;
+  var faceDirty = false, lastTask = '', TRAILH0 = S.trailH, SHELL0 = S.shellOpacity || 1;
   var preId = 0;   /* 換題時讓還沒跑完的星軌預跑停下，免得跑完時把下一題的時刻蓋掉 */
   function prerun(h) {
     var end = S.minutes, n = Math.max(48, h * 6), i = 0, st = h * 60 / n, id = ++preId;
@@ -6205,6 +6211,21 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
           syncers.push(function () { var on = S.play === 'day'; if (sp._on === on) return; sp._on = on; sp.classList.toggle('on', on); sp.textContent = on ? '❚❚ 停止' : '▶ 自轉'; });
         }
         ctlEl.appendChild(w2);
+      }
+      if (k === 'trailDemo') {   /* 2-2 ②：播放周日運動星軌的形成過程（曝光從 0 拉長到 12 小時，時刻 18:00 → 06:00） */
+        var dr = el('div', 'stu-row stu-demo'), db = el('button', 'stu-btn stu-spin stu-play', '▶ 播放周日運動'), dl = el('span', 'stu-demo-t', '');
+        db.onclick = function () {
+          if (DEMO.on) { DEMO.on = false; return; }
+          if (DEMO.h == null || DEMO.h >= DEMO.H) DEMO.h = 0;
+          DEMO.doy = s.doy; DEMO.on = true; DEMO.t = performance.now();
+        };
+        dr.appendChild(db); dr.appendChild(dl); ctlEl.appendChild(dr);
+        syncers.push(function () {
+          var on = DEMO.on;
+          if (db._on !== on) { db._on = on; db.classList.toggle('on', on); db.textContent = on ? '❚❚ 暫停' : '▶ 播放周日運動'; }
+          var e = DEMO.h == null ? 0 : Math.floor(DEMO.h * 60 + 1e-6);
+          setTxt(dl, DEMO.h == null ? '星軌是怎麼形成的？' : '18:00 → ' + hhmm(DEMO.start + e) + '　曝光 ' + Math.floor(e / 60) + ' 小時' + (e % 60 ? ' ' + (e % 60) + ' 分' : ''));
+        });
       }
       if (k === 'time1806') {
         var w4 = sliderX({ min: 18 * 60, max: 30 * 60, val: s.minutes, lo: '18:00', hi: '06:00',
@@ -6443,6 +6464,14 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   function decorateLabels() {
     [].forEach.call(document.querySelectorAll('#labels .lbl'), function (e) {
       var tx = e.textContent;
+      /* 2-2 ③：標出是哪一個天極的仰角（北半球看到天北極、南半球看到天南極） */
+      if (cur && cur.s.poleName && (tx.indexOf('地軸仰角') === 0 || e.dataset.stuAx)) {
+        if (tx.indexOf('地軸仰角') === 0) e.dataset.stuAx = tx;
+        var want = e.dataset.stuAx.replace('地軸仰角', S.lat >= 0 ? '天北極仰角' : '天南極仰角');
+        if (tx !== want) e.textContent = want;
+        return;
+      }
+      if (e.dataset.stuAx && !(cur && cur.s.poleName)) { e.textContent = e.dataset.stuAx; delete e.dataset.stuAx; tx = e.textContent; }
       if (tx.indexOf('地軸仰角') === 0 || (tx.indexOf('仰角') === 0 && Math.abs(Math.abs(S.lat) - PC) < 0.02 && tx.indexOf('66.6') >= 0)) { var nt = tx.replace('地軸仰角', '仰角'); if (Math.abs(Math.abs(S.lat) - PC) < 0.02) nt = nt.replace('66.6', '66.5'); if (nt !== tx) e.textContent = nt; return; }
       var base = e.dataset.stuBase || tx;
       if (DATE_LBL[base] && !e.dataset.stuBase) { e.dataset.stuBase = base; e.innerHTML = base + '<span class="stu-ld">' + DATE_LBL[base] + '</span>'; }
@@ -6527,9 +6556,19 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     if (EQO.pend) EQO.key = '';   /* 還在觀察要不要換邊：下一格要重算 */
     eqOutEl.style.left = clamp(best.x, 1, W - eqOutEl.offsetWidth - 1).toFixed(1) + 'px'; eqOutEl.style.top = best.y.toFixed(1) + 'px';
   }
+  var DEMO = { on: false, h: null, H: 12, start: 18 * 60, t: 0, doy: 0 };
+  function demoTick() {
+    if (!DEMO.on) return;
+    var now = performance.now(), dt = Math.min(0.1, (now - DEMO.t) / 1000); DEMO.t = now;
+    DEMO.h = Math.min(DEMO.H, DEMO.h + dt * DEMO.H / 12);   /* 12 秒播完 12 小時 */
+    S.trailH = Math.max(0.02, DEMO.h);
+    var m = DEMO.start + DEMO.h * 60; S.minutes = m % 1440; S.doy = DEMO.doy + (m >= 1440 ? 1 : 0);
+    if (DEMO.h >= DEMO.H) DEMO.on = false;
+  }
   function setTxt(e, t) { if (e._t !== t) { e._t = t; e.textContent = t; } }
   function setHTML(e, h) { if (e._h !== h) { e._h = h; e.innerHTML = h; } }
   function tick() {
+    demoTick();
     var mp = mdParts(S.doy), sn = seasonOf(S.doy);
     var latBig = Math.abs(S.lat) < 0.3 ? '赤道 0°' : (S.lat > 0 ? '北緯 ' : '南緯 ') + fmtDeg(S.lat) + '°';
     setTxt(clockTop, mdOf(S.doy) + '　' + hhmm(S.minutes));
