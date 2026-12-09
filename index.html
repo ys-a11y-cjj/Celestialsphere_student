@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  天球互動模型（學生版）
+  天球互動模型（學生版・周日運動）
   作者：臺北市立中山女子高級中學 張淵淑教師
   更新日期：2026/12/08
   著作權所有 © 2026 張淵淑。本作品供教學使用；未經作者書面同意，不得重製、改作、散布或作商業利用。
@@ -14,9 +14,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="author" content="臺北市立中山女子高級中學 張淵淑教師">
 <meta name="copyright" content="© 2026 張淵淑 著作權所有">
-<meta name="description" content="必修地球科學 天球互動模型（學生版）">
+<meta name="description" content="必修地球科學 天球互動模型（學生版・周日運動）">
 <meta name="referrer" content="no-referrer">
-<title>天球互動模型（學生版）</title>
+<title>天球互動模型（學生版・周日運動）</title>
 <style>
 :root { font-size: 15px; }
 * { box-sizing: border-box; }
@@ -5805,6 +5805,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 4. 星表原始資料：Hipparcos／Yale Bright Star Catalogue（公開天文資料）。
 ================================================================
 -->
+<script>window.__STU_ONLY = 2;</script>
 <script id="stuJs">
 /* 天球互動模型・學生版介面（student.js）
    臺北市立中山女子高級中學 張淵淑教師製作
@@ -5898,6 +5899,9 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     { group: '② 拍星軌', tip: '② 照片模式：拉緯度、換方位，每個組合都看一次星軌', on: on(U2n, ['trails', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, ctl: [{ k: 'trailDemo' }, { k: 'lat', set: LAT_A }, { k: 'az' }] },
     { group: '③ 星軌與地面夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'axisAlt', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, poleName: true, big: true, bigLat: true, bigLeft: true, ctl: [{ k: 'lat', set: LAT_A }, { k: 'az' }] }
   ];
+  /* 簡化版（mkstudent.py --only N）：只留第 N 單元，題號改成 1、2… */
+  var ONLY = +(window.__STU_ONLY || 0);
+  if (ONLY && UNITS[ONLY - 1]) { UNITS = [UNITS[ONLY - 1]]; UNITS[0].tasks.forEach(function (t, i) { t.no = String(i + 1); }); } else ONLY = 0;
 
   /* ---------- 介面骨架 ---------- */
   document.body.classList.add('stu'); document.body.classList.add('ui-hidden');
@@ -5962,15 +5966,15 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
   /* 首頁 */
   var homeEl = el('div'); homeEl.id = 'stuHomePage';
-  homeEl.innerHTML = '<div class="hp-in"><div class="hp-k">必修地球科學</div><h1>天球互動模型</h1>' +
+  homeEl.innerHTML = '<div class="hp-in"><div class="hp-k">必修地球科學' + (ONLY ? '・' + UNITS[0].name : '') + '</div><h1>天球互動模型</h1>' +
     '<div class="hp-load">載入中…</div><div id="hpList"></div>' +
     '<div class="hp-cr">臺北市立中山女子高級中學　張淵淑教師製作<br>更新日期 2026/12/08</div></div>';
   document.body.appendChild(homeEl);
   var hpList = homeEl.querySelector('#hpList');
   UNITS.forEach(function (u, i) {
     var c = el('button', 'hp-card');
-    c.innerHTML = '<div class="hp-u">單元 ' + u.n + '</div><div class="hp-n">' + u.name + '</div><div class="hp-go">›</div>';
-    c.onclick = function () { if (!ready) return; showHome(false); setHash(u.n); go(i, 0, 0); };
+    c.innerHTML = (ONLY ? '' : '<div class="hp-u">單元 ' + u.n + '</div>') + '<div class="hp-n">' + u.name + '</div><div class="hp-go">›</div>';
+    c.onclick = function () { if (!ready) return; showHome(false); setHash(i + 1); go(i, 0, 0); };
     hpList.appendChild(c);
   });
   function showHome(v) { homeEl.classList.toggle('on', !!v); }
@@ -6730,16 +6734,16 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     UNITS: UNITS
   };
   /* 開機：先停在 1-1（天球視角）讓 1-1 的赤道／黃道標籤校準，首頁蓋在上面；校準完才開放進入單元 */
-  go(0, 1, 0);
+  go(0, ONLY ? 0 : 1, 0);   /* 完整版：先停在 1-2（天球視角）校準標籤；簡化版不需要校準 */
   C.applyView();
   showHome(true); homeEl.classList.add('loading');
-  setTimeout(calibrate, 1500);
+  if (!ONLY) setTimeout(calibrate, 1500);
   function routeHash() {
-    var m = /^#u([1-4])$/.exec(location.hash);
-    if (m) { showHome(false); go(+m[1] - 1, 0, 0); } else showHome(true);
+    var m = /^#u([1-9])$/.exec(location.hash);
+    if (m && +m[1] <= UNITS.length) { showHome(false); go(+m[1] - 1, 0, 0); } else showHome(true);
   }
   var t0 = performance.now(), wait = setInterval(function () {
-    if (CAL || performance.now() - t0 > 6000) { clearInterval(wait); ready = true; homeEl.classList.remove('loading'); if (cur && cur.s.face) faceVE(); routeHash(); }
+    if (CAL || (ONLY && performance.now() - t0 > 1200) || performance.now() - t0 > 6000) { clearInterval(wait); ready = true; homeEl.classList.remove('loading'); if (cur && cur.s.face) faceVE(); routeHash(); }
   }, 100);
   addEventListener('hashchange', function () { if (ready) routeHash(); });
   addEventListener('resize', function () { C.applyView(); if (cur) setTimeout(function () { setView(cur.s, cur.lat); }, 120); });
