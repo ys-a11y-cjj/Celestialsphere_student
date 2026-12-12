@@ -5893,7 +5893,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
       { no: '4-4', name: '不同緯度的太陽', steps: [{ tip: '地平模式・冬至・拉緯度滑桿', sun: true, on: on(U4, ['shell', 'winter', 'equinox', 'summer', 'axis', 'ncp', 'scp']), toggles: [{ label: '仰角', keys: ['axisAlt'] }], mode: 'horizon', lat: 25, doy: SD[3], minutes: 12 * 60, ctl: [{ k: 'lat', set: LAT_C }] }] }
     ] }
   ];
-  var U2n = U2.filter(function (k) { return k !== 'equator'; });   /* 2-2 不畫天球赤道 */
+  var U2n = on(U2.filter(function (k) { return k !== 'equator'; }), ['shell']);   /* 2-2 不畫天球赤道；保留天球球殼（從 2-1 天球視角飛到地面時球殼不會突然消失） */
   UNITS[1].tasks[1].steps = [
     { group: '① 看移動', tip: '① 面向東，按「播放」，看星星怎麼移動', on: U2n, mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 18 * 60, inset: 'look', noFrame: true, ctl: [{ k: 'time1806', play: true }] },
     { group: '② 拍星軌', tip: '② 照片模式：拉緯度、換方位，每個組合都看一次星軌', on: on(U2n, ['trails', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, ctl: [{ k: 'trailDemo' }, { k: 'lat', set: LAT_A }, { k: 'az' }] },
