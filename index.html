@@ -2,7 +2,7 @@
 <!--
   天球互動模型（學生版・周日運動）
   作者：臺北市立中山女子高級中學 張淵淑教師
-  更新日期：2026/12/12
+  更新日期：2026/12/14
   著作權所有 © 2026 張淵淑。本作品供教學使用；未經作者書面同意，不得重製、改作、散布或作商業利用。
   第三方元件授權聲明見本檔案末尾。
 -->
@@ -5896,8 +5896,8 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   var U2n = on(U2.filter(function (k) { return k !== 'equator'; }), ['shell']);   /* 2-2 不畫天球赤道；保留天球球殼（從 2-1 天球視角飛到地面時球殼不會突然消失） */
   UNITS[1].tasks[1].steps = [
     { group: '① 看移動', tip: '① 面向東，按「播放」，看星星怎麼移動', on: U2n, mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 18 * 60, inset: 'look', noFrame: true, ctl: [{ k: 'time1806', play: true }] },
-    { group: '② 拍星軌', tip: '② 照片模式：拉緯度、換方位，每個組合都看一次星軌', on: on(U2n, ['trails', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, ctl: [{ k: 'trailDemo' }, { k: 'lat', set: LAT_A }, { k: 'az' }] },
-    { group: '③ 星軌與地面夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'axisAlt', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, poleName: true, big: true, bigLat: true, bigLeft: true, ctl: [{ k: 'lat', set: LAT_A }, { k: 'az' }] }
+    { group: '② 拍星軌', tip: '② 照片模式：拉緯度、換方位，每個組合都看一次星軌', on: on(U2n, ['trails', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, ctl: [{ k: 'trailDemo' }, { k: 'lat', set: LAT_C }, { k: 'az' }] },
+    { group: '③ 星軌與地面夾角', tip: '③ 回到台北、面向東，讀出星軌和地平線的夾角', on: on(U2n, ['trails', 'tAngle', 'axisAlt', 'photoInset']), mode: 'observer', az: 90, lat: 25, doy: D1116, minutes: 20 * 60, photo: true, tinset: true, noDate: true, poleName: true, big: true, bigLat: true, bigLeft: true, ctl: [{ k: 'lat', set: LAT_C }, { k: 'az' }] }
   ];
   /* 簡化版（mkstudent.py --only N）：只留第 N 單元，題號改成 1、2… */
   var ONLY = +(window.__STU_ONLY || 0);
@@ -5968,7 +5968,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   var homeEl = el('div'); homeEl.id = 'stuHomePage';
   homeEl.innerHTML = '<div class="hp-in"><div class="hp-k">必修地球科學' + (ONLY ? '・' + UNITS[0].name : '') + '</div><h1>天球互動模型</h1>' +
     '<div class="hp-load">載入中…</div><div id="hpList"></div>' +
-    '<div class="hp-cr">臺北市立中山女子高級中學　張淵淑教師製作<br>更新日期 2026/12/12</div></div>';
+    '<div class="hp-cr">臺北市立中山女子高級中學　張淵淑教師製作<br>更新日期 2026/12/14</div></div>';
   document.body.appendChild(homeEl);
   var hpList = homeEl.querySelector('#hpList');
   UNITS.forEach(function (u, i) {
